@@ -1,0 +1,68 @@
+# 小红书的链接很快会过期, 需要自己复制新的来检查
+
+# B 站: 视频, 分 P, BV 号, 番剧, 课程, 直播
+https://www.bilibili.com/video/BV1uCzoYEEir
+https://www.bilibili.com/video/BV1584y167sD?p=2
+BV1iUUHzfE5W
+https://www.bilibili.com/bangumi/play/ep733316
+https://www.bilibili.com/bangumi/media/md28229233
+https://www.bilibili.com/cheese/play/ss556
+https://live.bilibili.com/6
+
+# B 站: 图文动态, 视频动态, 转发, 专栏, 收藏夹, 合集, 系列, 用户, 音频
+https://t.bilibili.com/1121388026537181241
+https://t.bilibili.com/1120105154190770281
+https://t.bilibili.com/1263371295969509382
+https://www.bilibili.com/read/cv523868
+https://space.bilibili.com/396886341/favlist?fid=311147541
+https://space.bilibili.com/8047632/lists/413472?type=season
+https://space.bilibili.com/486183/lists/1869716?type=series
+https://space.bilibili.com/8047632
+https://www.bilibili.com/audio/au13598
+
+# 抖音: 视频, 图文, 实况图
+https://v.douyin.com/_2ljF4AmKL8/
+https://www.douyin.com/note/7469411074119322899
+https://v.douyin.com/CeiJfqyWs
+
+# 微博: 视频, 多图, 文章
+https://video.weibo.com/show?fid=1034:5145615399845897
+https://weibo.com/7207262816/O70aCbjnd
+https://weibo.com/tv/show/1034:5197094538117264?mid=5197095191711778
+https://weibo.com/7207262816/P5kWdcfDe
+https://card.weibo.com/article/m/show/id/2309404962180771742222
+
+# X: 视频, 单图, 多图, GIF
+https://x.com/Fortnite/status/1904171341735178552
+https://x.com/Fortnite/status/1870484479980052921
+https://twitter.com/chitose_yoshino/status/1841416254810378314
+https://x.com/Dithmenos9/status/1966798448499286345
+
+# 快手: 视频, 图集, 电脑版链接
+https://v.kuaishou.com/2yAnzeZ
+https://v.kuaishou.com/nmcrgMMR
+https://www.kuaishou.com/short-video/3xburnkmj3auazc
+
+# 贴吧: 图文, 长图, 视频
+https://tieba.baidu.com/p/7882177660
+https://tieba.baidu.com/p/8987191659
+https://tieba.baidu.com/p/11347905462
+
+# 米游社: 文章, 手机版链接, 多图, 视频
+https://www.miyoushe.com/ys/article/2000123
+https://m.miyoushe.com/ys/#/article/10000050
+https://www.miyoushe.com/bh2/article/80606389
+https://www.miyoushe.com/ys/article/80606170
+
+# 微信公众号
+https://mp.weixin.qq.com/s/DC0pxXfN1sU7xni9dYUg1A
+
+# Steam: 游戏, 免费游戏, DLC
+https://store.steampowered.com/app/1245620
+https://s.team/a/730
+https://store.steampowered.com/app/2778580
+
+# YouTube: 视频, 短链接, 年龄限制
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+https://youtu.be/jNQXAC9IVRw
+https://youtu.be/HtVdAasjOgU
