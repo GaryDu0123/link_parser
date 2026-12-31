@@ -9,10 +9,10 @@
 <table>
 <tr>
 <td valign="top" rowspan="2"><img src="docs/bilibili.webp" width="380" alt="分享哔哩哔哩小程序后的回复：封面、链接、标题、UP 主、播放数据和简介，视频单独发送"></td>
-<td valign="top"><img src="docs/steam.webp" width="380" alt="Steam 游戏：封面、游戏名、价格、类型、发行日期和简介"></td>
+<td valign="top"><img src="docs/steam.webp" width="380" alt="Steam 游戏：封面、标题、开发商、价格、类型、发行日期和简介"></td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/tieba.webp" width="380" alt="贴吧帖子：作者、标题和图片"></td>
+<td valign="top"><img src="docs/tieba.webp" width="380" alt="贴吧帖子：标题、作者、贴吧和图片"></td>
 </tr>
 </table>
 

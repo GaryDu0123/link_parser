@@ -9,7 +9,7 @@ from msgspec.json import Decoder
 from ..exception import ParseException
 from .base import BaseParser, handle
 from .data import Platform
-from .utils import compact
+from .utils import compact, split_title
 
 _EMOTICONS = (2, 11)
 _IMAGES = (3, 20)
@@ -90,13 +90,16 @@ class TiebaParser(BaseParser):
 
         post = data.data.post_list[0]
         author = post.author or Author()
-        names = [author.show_nickname or author.name_show or author.name]
-        if data.data.forum and data.data.forum.name:
-            names.append(f"{data.data.forum.name}吧")
+        forum = data.data.forum
+        title, text = unescape(post.title), _text(post.content)
+        if not title:
+            # 帖子可以没有标题, 用正文的第一行
+            title, text = split_title(text)
         result = self.result(
-            author=" · ".join(name for name in names if name),
-            title=unescape(post.title),
-            text=_text(post.content),
+            author=author.show_nickname or author.name_show or author.name or "匿名",
+            extra=f"贴吧：{forum.name}吧" if forum and forum.name else None,
+            title=title,
+            text=text,
             link=f"https://tieba.baidu.com/p/{searched.group('id')}",
         )
         for content in post.content:

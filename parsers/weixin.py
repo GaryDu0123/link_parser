@@ -9,7 +9,7 @@ from httpx import URL
 from ..exception import ParseException
 from .base import BaseParser, handle
 from .data import Platform
-from .utils import brief, compact
+from .utils import compact, make_card
 
 _META = re.compile(r'<meta property="og:(title|description|image)" content="([^"]*)"')
 _NICKNAME = re.compile(r'var nickname = htmlDecode\("([^"]*)"\)')
@@ -71,9 +71,11 @@ class WeixinParser(BaseParser):
             raise ParseException(f"公众号: {self._failure(page) or '页面中没有文章: ' + _visible_text(page)}")
         nickname = _NICKNAME.search(page)
         result = self.result(
-            author=_decode(nickname.group(1)) if nickname else None,
-            title=meta["title"],
-            text=brief(meta.get("description") or _article_text(page)),
+            card=make_card(
+                f"标题：{meta['title']}",
+                f"公众号：{_decode(nickname.group(1))}" if nickname else None,
+                desc=meta.get("description") or _article_text(page),
+            ),
             link=_clean_link(url),
             cover_first=True,
         )

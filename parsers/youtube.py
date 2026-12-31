@@ -12,7 +12,7 @@ from hoshino import logger
 from ..exception import ParseException
 from .base import BaseParser, handle
 from .data import Platform
-from .utils import beijing_time, number, video_card
+from .utils import beijing_time, join, make_card, number
 
 _API = "https://www.youtube.com/youtubei/v1"
 _CLIENT = {"clientName": "WEB", "clientVersion": "2.20241201.00.00", "hl": "zh-CN"}
@@ -117,10 +117,10 @@ class YouTubeParser(BaseParser):
         )
         return self.result(
             author=video.author,
-            card=video_card(
+            card=make_card(
                 f"标题：{video.title}",
-                f"频道：{video.author}" + (f" | 日期：{date}" if date else ""),
-                " | ".join(f"{name}：{value}" for name, value in stats if value),
+                join(f"频道：{video.author}", f"日期：{date}" if date else None),
+                join(*(f"{name}：{value}" for name, value in stats if value)),
                 desc=video.shortDescription,
             ),
             link=f"https://youtu.be/{video_id}",

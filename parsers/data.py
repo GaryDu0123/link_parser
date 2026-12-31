@@ -43,8 +43,10 @@ class ParseResult:
     """转发或引用的内容"""
     sensitive: bool = False
     card: Optional[str] = None
-    """已经排好版的作品信息, 不会被截断"""
+    """已经排好版的作品信息, 有它时不再显示标题、作者和正文"""
     link: Optional[str] = None
     """作品链接, 只在分享小程序、卡片或 BV 号时显示"""
     cover_first: bool = False
     """视频、游戏等作品: 封面在前、文字在后; 帖子相反"""
+    extra: Optional[str] = None
+    """显示在作者后面的信息, 例如 "贴吧：原神吧" """

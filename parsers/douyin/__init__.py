@@ -3,6 +3,7 @@ from re import Match
 from ...exception import ParseException
 from ..base import BaseParser, handle
 from ..data import Platform
+from ..utils import split_title
 from .aweme import decoder
 
 
@@ -47,7 +48,9 @@ class DouyinParser(BaseParser):
         if aweme is None:
             raise ParseException("作品已删除或不可见")
 
-        result = self.result(author=aweme.author.nickname, text=aweme.share_info.text)
+        # 没有单独的标题, 用文案的第一行
+        title, text = split_title(aweme.share_info.text)
+        result = self.result(author=aweme.author.nickname, title=title, text=text)
         # 实况图只取静态图, 不发送其中的短视频
         if aweme.images:
             result.contents.extend(self.create_images([i.url_list[-1] for i in aweme.images if i.url_list]))

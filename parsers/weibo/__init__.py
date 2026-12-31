@@ -96,7 +96,8 @@ class WeiBoParser(BaseParser):
         info = show.decoder.decode(response.content).data.Component_Play_Playinfo
         return self.result(
             author=info.reward.user.name,
-            title=info.title,
+            # 没有标题的视频, 接口会用 "某某的微博视频" 代替
+            title=None if info.title.endswith("的微博视频") else info.title,
             text=info.clean_text,
             contents=[self.create_video(info.video_url, info.cover_url, info.duration_time)],
             link=f"https://video.weibo.com/show?fid={fid}",

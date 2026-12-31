@@ -1,43 +1,43 @@
 """把解析结果变成 QQ 消息"""
 import base64
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from nonebot import Message, MessageSegment
 
 from . import settings
 from .parsers import ImageContent, ParseResult, VideoContent
-from .parsers.utils import truncate
+from .parsers.utils import join, split_title, truncate
 
 
-def _body(result: ParseResult) -> List[str]:
+def _body(result: ParseResult, author: Optional[str] = None) -> List[str]:
+    if result.card:
+        return [result.card]
     title = (result.title or "").strip()
     text = (result.text or "").strip()
     if not text:
         text = "\n".join(g for g in result.graphics if isinstance(g, str))
+    if title and text.startswith(title):
+        # 标题是从正文开头截取的, 换成完整的第一行
+        title, text = split_title(text)
     lines = []
-    if title and not text.startswith(title):
-        lines.append(title)
+    if title:
+        lines.append(f"标题：{truncate(title)}")
+    if author:
+        lines.append(join(f"作者：{author}", result.extra))
     if text:
-        lines.append(truncate(text))
-    if result.card:
-        lines.append(result.card)
+        lines.append(f"{'简介' if result.cover_first else '内容'}：{truncate(text)}")
     return lines
 
 
 def render_text(result: ParseResult, notes: List[str], show_link: bool) -> str:
-    lines = _body(result)
-    # card 中已经有作者
-    if result.author and lines != [result.card]:
-        lines.insert(0, result.author)
-    if show_link and result.link and result.card:
-        lines.insert(-1, result.link)
+    lines = _body(result, result.author)
+    if show_link and result.link:
+        lines.insert(0, result.link)
     if result.repost:
-        lines += [f"\n转发自 {result.repost.author or '未知用户'}", *_body(result.repost)]
+        lines += [f"\n转发自：{result.repost.author or '未知用户'}", *_body(result.repost)]
     if notes:
         lines.append("\n" + "\n".join(notes))
-    if show_link and result.link and not result.card:
-        lines.append(result.link)
     return "\n".join(lines)
 
 

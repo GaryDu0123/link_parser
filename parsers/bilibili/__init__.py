@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timezone
 from re import Match
 from typing import List, Optional
@@ -9,7 +10,7 @@ from ... import settings
 from ...exception import ParseException
 from ..base import BaseParser, handle
 from ..data import ParseResult, Platform
-from ..utils import beijing_time, can_send_video, join, number, video_card
+from ..utils import beijing_time, can_send_video, join, make_card, number, truncate
 from . import models
 from .api import HEADERS, BilibiliApi
 
@@ -24,8 +25,9 @@ _SEASON_TYPES = {1: "番剧", 2: "电影", 3: "纪录片", 4: "国创", 5: "电�
 _LIVE_STATUS = {0: "未开播", 1: "直播中", 2: "轮播中"}
 
 
-def _lines(*lines: Optional[str]) -> str:
-    return "\n".join(line.strip() for line in lines if line and line.strip() not in ("", "-"))
+def _labeled(text: str) -> str:
+    """1828.1万追番 -> 追番：1828.1万"""
+    return re.sub(r"^([\d.]+[万亿]?)(\D+)$", r"\2：\1", text)
 
 
 class BilibiliParser(BaseParser):
@@ -89,12 +91,12 @@ class BilibiliParser(BaseParser):
     def _video_card(info: models.VideoInfo, index: int) -> str:
         stat = info.stat
         date = beijing_time(datetime.fromtimestamp(info.pubdate, timezone.utc))
-        return video_card(
+        return make_card(
             f"标题：{info.title}",
             f"小标题：P{index + 1}/{len(info.pages)} {info.pages[index].part}" if len(info.pages) > 1 else None,
-            f"UP：{info.owner.name} | 日期：{date}",
-            f"播放：{number(stat.view)} | 弹幕：{number(stat.danmaku)} | 收藏：{number(stat.favorite)}",
-            f"点赞：{number(stat.like)} | 硬币：{number(stat.coin)} | 评论：{number(stat.reply)}",
+            join(f"UP：{info.owner.name}", f"日期：{date}"),
+            join(f"播放：{number(stat.view)}", f"弹幕：{number(stat.danmaku)}", f"收藏：{number(stat.favorite)}"),
+            join(f"点赞：{number(stat.like)}", f"硬币：{number(stat.coin)}", f"评论：{number(stat.reply)}"),
             desc=info.desc,
         )
 
@@ -137,19 +139,22 @@ class BilibiliParser(BaseParser):
         """番剧有版权限制, 只发送信息和封面"""
         season = await self.api.get(f"{_API}/pgc/view/web/season", models.Season, **season_id)
         episode = next((e for e in season.episodes if str(e.id) == str(season_id.get("ep_id"))), None)
+        title = (episode.share_copy if episode else "") or season.season_title or season.title
+        kind = _SEASON_TYPES.get(season.type)
+        styles = "、".join(season.styles)
         return self.result(
-            title=(episode.share_copy if episode else "") or season.season_title or season.title,
-            text=_lines(
+            card=make_card(
+                f"标题：{title}",
+                join(f"类型：{kind}" if kind else None, f"风格：{styles}" if styles else None),
                 join(
-                    _SEASON_TYPES.get(season.type),
-                    f"评分 {season.rating.score}" if season.rating else None,
-                    f"播放 {number(season.stat.views)}" if season.stat else None,
-                    season.stat.follow_text if season.stat else None,
+                    f"评分：{season.rating.score}" if season.rating else None,
+                    f"播放：{number(season.stat.views)}" if season.stat else None,
+                    _labeled(season.stat.follow_text) if season.stat else None,
                 ),
-                "、".join(season.styles),
-                season.new_ep.desc if season.new_ep else None,
-                season.evaluate,
+                f"更新：{season.new_ep.desc}" if season.new_ep and season.new_ep.desc else None,
+                desc=season.evaluate,
             ),
+            cover_first=True,
             link="https://www.bilibili.com/bangumi/play/"
                  + (f"ep{episode.id}" if episode else f"ss{season.season_id}"),
             contents=self.create_images([(episode.cover if episode else "") or season.cover]),
@@ -162,10 +167,13 @@ class BilibiliParser(BaseParser):
         course = await self.api.get(f"{_API}/pugv/view/web/season", models.Course,
                                     **{"ep_id" if kind == "ep" else "season_id": _id})
         return self.result(
-            author=course.up_info.uname if course.up_info else None,
-            title=course.title,
-            text=_lines(join("课程", f"共 {course.ep_count} 课时", course.stat.play_desc if course.stat else None),
-                        course.subtitle),
+            card=make_card(
+                f"标题：{course.title}",
+                f"UP：{course.up_info.uname}" if course.up_info else None,
+                join("类型：课程", f"课时：{course.ep_count}", _labeled(course.stat.play_desc) if course.stat else None),
+                desc=course.subtitle,
+            ),
+            cover_first=True,
             link=f"https://www.bilibili.com/cheese/play/{kind}{_id}",
             contents=self.create_images([course.cover]),
         )
@@ -181,13 +189,16 @@ class BilibiliParser(BaseParser):
         # 直播中优先显示实时画面
         images = [room.keyframe, room.user_cover] if room.live_status == 1 else [room.user_cover, room.keyframe]
         return self.result(
-            author=f"{anchor.info.uname} 的直播间",
-            title=room.title,
-            text=join(
-                _LIVE_STATUS.get(room.live_status),
-                f"{room.parent_area_name}/{room.area_name}" if room.area_name else None,
-                f"人气 {number(room.online)}" if room.online else None,
+            card=make_card(
+                f"标题：{room.title}",
+                f"主播：{anchor.info.uname}",
+                join(
+                    f"状态：{_LIVE_STATUS.get(room.live_status, '未知')}",
+                    f"分区：{room.parent_area_name}/{room.area_name}" if room.area_name else None,
+                    f"人气：{number(room.online)}" if room.online else None,
+                ),
             ),
+            cover_first=True,
             link=f"https://live.bilibili.com/{searched.group('room_id')}",
             contents=self.create_images([i for i in images if i][:1]),
         )
@@ -224,7 +235,8 @@ class BilibiliParser(BaseParser):
 
         if kind == "archive":
             result = await self.parse_video(bvid=body["bvid"])
-            result.text = text
+            if text:
+                result.card = f"动态：{truncate(text)}\n{result.card}"
             return result
         if kind == "live_rcmd":
             body = json.loads(body["content"])["live_play_info"]
@@ -304,11 +316,14 @@ class BilibiliParser(BaseParser):
     def _collect_list(self, kind: str, title: str, author: str, total: int, desc: str, cover: str,
                       videos: Optional[List[models.ListedVideo]], link: str) -> ParseResult:
         title = title[len("合集·"):] if title.startswith("合集·") else title
+        titles = "\n".join(f"{i}. {v.title}" for i, v in enumerate(videos or [], 1))
         return self.result(
-            author=author,
-            title=f"{kind}：{title}",
-            text=_lines(f"共 {total} 个视频", desc, *(f"{i}. {v.title}" for i, v in enumerate(videos or [], 1))),
+            card=make_card(
+                make_card(f"{kind}：{title}", join(f"UP：{author}", f"视频数：{total}"), desc=desc),
+                truncate(titles),
+            ),
             link=link,
+            cover_first=True,
             contents=self.create_images([cover] if cover else []),
         )
 
@@ -321,9 +336,12 @@ class BilibiliParser(BaseParser):
     async def _parse_user(self, searched: Match):
         user = await self.api.get(f"{_API}/x/web-interface/card", models.UserCard, mid=searched.group("mid"))
         return self.result(
-            author=user.card.name,
-            text=_lines(join(f"粉丝 {number(user.follower)}", f"获赞 {number(user.like_num)}",
-                             f"投稿 {user.archive_count}"), user.card.sign),
+            card=make_card(
+                f"UP：{user.card.name}",
+                join(f"粉丝：{number(user.follower)}", f"获赞：{number(user.like_num)}", f"投稿：{user.archive_count}"),
+                f"签名：{user.card.sign}" if user.card.sign else None,
+            ),
+            cover_first=True,
             link=f"https://space.bilibili.com/{searched.group('mid')}",
             contents=self.create_images([user.card.face]),
         )
@@ -335,9 +353,13 @@ class BilibiliParser(BaseParser):
                                    sid=searched.group("id"))
         stat = audio.statistic or models.AudioStat()
         return self.result(
-            author=audio.author or audio.uname,
-            title=audio.title,
-            text=_lines(join("音频", f"播放 {number(stat.play)}", f"收藏 {number(stat.collect)}"), audio.intro),
+            card=make_card(
+                f"标题：{audio.title}",
+                f"UP：{audio.author or audio.uname}",
+                join("类型：音频", f"播放：{number(stat.play)}", f"收藏：{number(stat.collect)}"),
+                desc=audio.intro,
+            ),
+            cover_first=True,
             link=f"https://www.bilibili.com/audio/au{searched.group('id')}",
             contents=self.create_images([audio.cover] if audio.cover else []),
         )

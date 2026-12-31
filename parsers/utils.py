@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Optional, Tuple
 
 from .. import settings
 from .data import Platform
@@ -16,10 +16,10 @@ def compact(text: str) -> str:
     return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 
-def brief(text: str) -> str:
-    """简介只留前两行"""
-    lines = [line for line in compact(text).splitlines() if line != "-"]
-    return "\n".join(lines[:2]) + ("…" if len(lines) > 2 else "")
+def split_title(text: str) -> Tuple[str, str]:
+    """把第一行当作标题, 返回标题和剩下的文字"""
+    title, _, rest = text.strip().partition("\n")
+    return title.strip(), rest.strip()
 
 
 def number(n: int) -> str:
@@ -28,8 +28,8 @@ def number(n: int) -> str:
     return f"{n / 10000:.2f}万" if n >= 10000 else str(n)
 
 
-def video_card(*lines: Optional[str], desc: str = "") -> str:
-    """视频信息, 最后是简介的前三行"""
+def make_card(*lines: Optional[str], desc: str = "") -> str:
+    """作品信息, 最后是简介的前三行"""
     intro = [line for line in desc.splitlines() if line.strip() not in ("", "-")]
     if intro:
         lines += ("简介：" + truncate("\n".join(intro[:3]) + ("……" if len(intro) > 3 else "")),)
@@ -41,7 +41,7 @@ def beijing_time(time: datetime) -> str:
 
 
 def join(*parts: Optional[str]) -> str:
-    return " · ".join(part for part in parts if part)
+    return " | ".join(part for part in parts if part)
 
 
 def can_send_video(platform: Platform, duration: Optional[float]) -> bool:

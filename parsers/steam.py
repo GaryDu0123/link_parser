@@ -8,7 +8,7 @@ from msgspec.json import Decoder
 from ..exception import ParseException
 from .base import BaseParser, handle
 from .data import Platform
-from .utils import brief, compact, join
+from .utils import join, make_card
 
 # 国区买不到的游戏改查美区
 _REGIONS = ("cn", "us")
@@ -60,7 +60,7 @@ def _release(app: App) -> Optional[str]:
     release = app.release_date
     if not release or not release.date:
         return None
-    return f"未发售（{release.date}）" if release.coming_soon else f"{release.date}发行"
+    return f"发行日期：{release.date}" + ("（未发售）" if release.coming_soon else "")
 
 
 def _price(app: App) -> str:
@@ -86,12 +86,13 @@ class SteamParser(BaseParser):
         app = await self._get_app(searched.group("id"))
         genres = "、".join(genre.description for genre in app.genres)
         result = self.result(
-            title=app.name,
-            text=compact("\n".join([
-                _price(app),
-                join(genres, _release(app), "、".join(app.developers)),
-                brief(unescape(app.short_description)),
-            ])),
+            card=make_card(
+                f"标题：{app.name}",
+                f"开发商：{'、'.join(app.developers)}" if app.developers else None,
+                f"价格：{_price(app)}",
+                join(f"类型：{genres}" if genres else None, _release(app)),
+                desc=unescape(app.short_description),
+            ),
             link=f"https://store.steampowered.com/app/{searched.group('id')}",
             cover_first=True,
             sensitive=bool(app.content_descriptors and _SENSITIVE & set(app.content_descriptors.ids)),

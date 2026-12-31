@@ -67,7 +67,7 @@ async def check(url: str) -> bool:
         )
         lines += [f"  [{m}]" for m in media]
         lines += [f"  [时长 {timedelta(seconds=int(v.duration))}]" for v in videos if v.duration]
-        ok = bool(result.text or result.title or result.repost or media) and not any(m.startswith("失败") for m in media)
+        ok = bool(result.card or result.text or result.title or result.repost or media) and not any(m.startswith("失败") for m in media)
     except Exception as e:
         lines.append(f"  解析失败: {e!r}")
     lines.append("  => " + ("正常" if ok else "有问题"))

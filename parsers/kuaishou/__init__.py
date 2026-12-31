@@ -5,6 +5,7 @@ from httpx import URL
 from ...exception import ParseException
 from ..base import BaseParser, handle
 from ..data import Platform
+from ..utils import split_title
 from . import states
 
 
@@ -53,7 +54,9 @@ class KuaiShouParser(BaseParser):
         if photo is None:
             raise ParseException("页面中没有视频或图片")
 
-        result = self.result(text=photo.caption, author=photo.name)
+        # 没有单独的标题, 用文案的第一行
+        title, text = split_title(photo.caption)
+        result = self.result(author=photo.name, title=title, text=text)
         if photo.img_urls:
             result.contents.extend(self.create_images(photo.img_urls))
         elif photo.video_url:
